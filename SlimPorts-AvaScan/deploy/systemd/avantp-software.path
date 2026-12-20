@@ -1,0 +1,9 @@
+[Unit]
+Description=AvaNTPServerPorts: check for or install a software update when the WebUI asks for it
+
+[Path]
+PathExists=/var/lib/avantp/software.request
+Unit=avantp-software.service
+
+[Install]
+WantedBy=multi-user.target

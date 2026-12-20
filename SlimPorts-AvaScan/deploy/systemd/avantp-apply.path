@@ -1,0 +1,12 @@
+[Unit]
+Description=AvaNTPServerPorts: apply the saved config, or follow new interface addresses in chrony.conf
+
+[Path]
+# the WebUI asks for an apply
+PathExists=/var/lib/avantp/apply.request
+# the watchdog saw the subnets of the NTP-serving interfaces change (e.g. a new DHCP lease): chrony.conf must follow
+PathChanged=/run/avantp-heal/networks.json
+Unit=avantp-apply.service
+
+[Install]
+WantedBy=multi-user.target

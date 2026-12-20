@@ -1,0 +1,12 @@
+#!/bin/sh
+# `ip -j addr` of an Enzo: switch ports lan1/lan2 with VLAN interfaces made in the Enzo WebUI, end0 (internal) and a tunnel.
+# lan2 has no address of its own, lan2.30 is down: the WebUI must say so.
+F='"flags":["BROADCAST","MULTICAST","UP","LOWER_UP"]'
+echo '[{"ifname":"lo","operstate":"UNKNOWN","flags":["LOOPBACK","UP","LOWER_UP"],"address":"00:00:00:00:00:00","addr_info":[{"family":"inet","local":"127.0.0.1","prefixlen":8}]},'\
+'{"ifname":"end0","operstate":"UP",'"$F"',"address":"00:04:5f:43:ca:20","addr_info":[{"family":"inet","local":"192.168.250.1","prefixlen":24}]},'\
+'{"ifname":"lan1","operstate":"UP",'"$F"',"address":"00:04:5f:43:ca:25","addr_info":[{"family":"inet","local":"10.1.1.24","prefixlen":24,"broadcast":"10.1.1.255"}]},'\
+'{"ifname":"lan2","operstate":"UP",'"$F"',"address":"00:04:5f:43:ca:26","addr_info":[]},'\
+'{"ifname":"lan2.10","operstate":"UP",'"$F"',"address":"00:04:5f:43:ca:26","addr_info":[{"family":"inet","local":"10.10.10.2","prefixlen":24}]},'\
+'{"ifname":"lan2.20","operstate":"UP",'"$F"',"address":"00:04:5f:43:ca:26","addr_info":[{"family":"inet","local":"10.20.0.77","prefixlen":24}]},'\
+'{"ifname":"lan2.30","operstate":"DOWN","flags":["BROADCAST","MULTICAST"],"address":"00:04:5f:43:ca:26","addr_info":[]},'\
+'{"ifname":"sit0","operstate":"DOWN","flags":["NOARP"],"address":"0.0.0.0","addr_info":[]}]'

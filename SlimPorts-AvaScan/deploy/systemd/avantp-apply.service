@@ -1,0 +1,10 @@
+[Unit]
+Description=AvaNTPServerPorts config helper (writes the active config and chrony.conf, nothing else)
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/opt/avantp
+ExecStart=/usr/bin/python3 -m avantp apply
+RuntimeDirectory=avantp
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=120

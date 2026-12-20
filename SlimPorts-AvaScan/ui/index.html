@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AvaNTPServerPorts</title>
+<link rel="icon" href="data:,">
+<meta name="color-scheme" content="dark">
+<style>
+:root{--bg:#1b1d20;--surface:#25282c;--border:#3a3f45;--text:#d9dce1;--muted:#8a919a;--field:#17191c;--accent:#008FD0;--accent-rgb:0,143,208;--ok:color-mix(in srgb,var(--accent) 70%,#fff);--yellow:#f59e0b;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:'SF Mono','Fira Code',Consolas,monospace;font-size:12px}
+[v-cloak]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:10}
+header h1{font-size:13px;font-weight:700;letter-spacing:.08em;border-left:3px solid var(--accent);padding-left:9px}
+.sub{font-size:10px;color:var(--muted);display:flex;gap:14px;align-items:center}.sub b{color:var(--text)}
+.pill{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;border:1px solid;font-size:10px;font-weight:700;letter-spacing:.1em;white-space:nowrap}
+.live{border-color:var(--ok);color:var(--ok)}.error{border-color:var(--red);color:var(--red)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}.live .dot{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tab-nav{display:flex;gap:1px;background:var(--border);border-radius:8px;padding:1px}
+.tab-btn{padding:4px 14px;border-radius:7px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.1em;font-family:inherit}
+.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto}
+.full{grid-column:1/-1}
+.cset{padding:12px 0;border-top:1px solid var(--border)}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin:10px 0}.cpick{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.cpick input[type=color]{width:44px;height:28px;padding:0}
+.lbl{font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.ring{width:84px;height:84px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px}
+/* a slow breath, not a flash: the glow swells and fades with ease-in-out on both halves, so it has no corners (a
+   linear rise and fall would look like a triangle). Starts and ends dark, so a restart every 2 s is seamless. */
+@keyframes ringBeat{
+  0%{box-shadow:0 0 10px rgba(var(--accent-rgb),.12),0 0 4px rgba(var(--accent-rgb),0)}
+  50%{box-shadow:0 0 40px rgba(var(--accent-rgb),.78),0 0 14px rgba(var(--accent-rgb),.5)}
+  100%{box-shadow:0 0 10px rgba(var(--accent-rgb),.12),0 0 4px rgba(var(--accent-rgb),0)}}
+.ring.ok{border-color:var(--ok);color:var(--ok);box-shadow:0 0 10px rgba(var(--accent-rgb),.12),0 0 4px rgba(var(--accent-rgb),0)}
+.ring.ok.beat{animation:ringBeat 2s ease-in-out 1}
+@media (prefers-reduced-motion:reduce){.ring.ok.beat{animation:none}}
+.ring.bad{border-color:var(--red);color:var(--red)}.ring.warn{border-color:var(--yellow);color:var(--yellow)}
+.sname{text-align:center;font-size:16px;font-weight:700;letter-spacing:.1em}
+.smeta{text-align:center;font-size:10px;color:var(--muted);margin-top:3px}
+.lbl.fold{cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}.lbl.fold:hover{color:var(--text)}
+.lbl.fold .chev{font-size:11px;letter-spacing:0}
+.tcnow{font-size:15px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--ok)}.tcnow.idle{color:var(--muted)}
+.tclock{font-size:32px;font-weight:700;letter-spacing:.04em;color:var(--ok);text-align:center;font-variant-numeric:tabular-nums;padding-top:6px}
+.tdate{font-size:10px;color:var(--muted);text-align:center;margin-top:4px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1}.bigunit{font-size:15px;font-weight:400;margin-left:3px}
+.bigsub{font-size:10px;color:var(--muted);margin-top:5px}
+.offline .cv,.offline .big,.offline .bigunit,.offline .tclock,.offline td,.offline .good{color:var(--red)}
+.good{color:var(--ok)}.warnc{color:var(--yellow)}.badc{color:var(--red)}
+.cr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.ck{color:var(--muted);font-size:10px}.cv{font-size:10px;font-weight:600}
+.div{margin:10px 0;border-top:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;text-align:left;padding:4px 6px 6px}
+td{padding:5px 6px;border-top:1px solid var(--border);font-size:11px;white-space:nowrap}
+.nicpill{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border:1px solid var(--border);border-radius:20px;font-size:10px;font-weight:600;margin:0 8px 8px 0}
+.nicpill.up{border-color:var(--ok);color:var(--ok)}.nicpill.down{opacity:.45;color:var(--muted)}
+.sform{padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sfull{grid-column:1/-1}
+.sf{margin-bottom:10px}.sf:last-child{margin-bottom:0}
+.slbl{font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:4px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;background:var(--field);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:5px 8px;font-size:11px;font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+td input[type=text],td input[type=number],td select{min-width:70px;padding:3px 6px}
+textarea{resize:vertical;min-height:70px}
+.sradio{display:flex;gap:12px;padding:4px 0}.sradio label,.chk{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:10px}
+.btn{padding:7px 22px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:11px;letter-spacing:.1em;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:4px 12px}.btn.ghost:hover{border-color:var(--accent)}
+.sst{font-size:10px;padding:5px 10px;border-radius:4px;margin:0 16px 8px}
+.sst.ok{background:rgba(var(--accent-rgb),.14);color:var(--ok)}.sst.err{background:rgba(239,68,68,.1);color:var(--red)}
+.banner{margin:12px 16px 0;padding:8px 12px;border-left:3px solid var(--yellow);background:rgba(245,158,11,.08);border-radius:0 4px 4px 0;font-size:10px}
+.banner.ok{border-left-color:var(--ok);background:rgba(var(--accent-rgb),.12)}
+.xbtn{float:right;background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px 0 10px;font-family:inherit}.xbtn:hover{color:var(--text)}
+.banner.red{border-left-color:var(--red);background:rgba(239,68,68,.1)}
+.actions{padding:0 16px 16px;display:flex;gap:10px;align-items:center}
+.login{max-width:340px;margin:12vh auto;padding:0 16px}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;background:rgba(var(--accent-rgb),.18);color:var(--accent);font-size:9px;font-weight:700}
+@media(max-width:900px){.grid,.sform{grid-template-columns:1fr}}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+
+.logbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
+.logbar .f{min-width:130px}.logbar select{min-width:130px}
+.logbox{background:var(--field);border:1px solid var(--border);border-radius:6px;padding:10px 12px;height:52vh;overflow:auto;font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.logbox .ln.bad{color:var(--red)}.logbox .ln.warn{color:var(--yellow)}.logbox .ln.dim{color:var(--muted)}
+.pillbtn{padding:2px 9px;border-radius:12px;border:1px solid var(--border);font-size:9px;font-weight:700;letter-spacing:.08em}
+.pillbtn.bad{color:var(--red);border-color:var(--red)}.pillbtn.good{color:var(--ok);border-color:var(--ok)}.pillbtn.warn{color:var(--yellow);border-color:var(--yellow)}
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <div class="login" v-if="!user">
+    <div class="card">
+      <div class="lbl">AvaNTPServerPorts · Login</div>
+      <div v-if="needsSetup" class="banner red" style="margin:0 0 10px">No user exists yet. On the Enzo run: <b>sudo avantp-passwd admin</b></div>
+      <form @submit.prevent="doLogin">
+        <div class="sf"><label class="slbl" for="u">User</label><input id="u" type="text" v-model="lu" autocomplete="username" autofocus></div>
+        <div class="sf"><label class="slbl" for="p">Password</label><input id="p" type="password" v-model="lp" autocomplete="current-password"></div>
+        <div class="sf"><button class="btn" :disabled="busy">LOGIN</button></div>
+        <div v-if="loginErr" class="sst err" style="margin:10px 0 0">{{ loginErr }}</div>
+      </form>
+    </div>
+  </div>
+
+  <template v-else>
+  <header>
+    <h1>AvaNTPServerPorts</h1>
+    <div class="tab-nav">
+      <button v-for="t in tabs" :key="t" class="tab-btn" :class="{active:tab===t}" @click="tab=t">{{ t.toUpperCase() }}</button>
+    </div>
+    <div class="sub"><span>UTC&nbsp;<b>{{ utcNow }}</b></span><span>{{ user }}</span><button class="btn ghost" @click="doLogout">LOGOUT</button></div>
+    <div class="pill" :class="connected?'live':'error'"><span class="dot"></span>{{ connected?'LIVE':'RECONNECTING…' }}</div>
+  </header>
+
+  <div class="banner" v-if="ap.state==='applying'">Applying&hellip; chrony restarts if its servers changed (NTP pauses for a few seconds).</div>
+  <div class="banner" v-else-if="draftDirty">Unsaved changes. Press <b>SAVE</b> on the tab you edited.</div>
+  <div class="banner" v-else-if="hasPending">Saved, but not active on the system yet.
+    <button class="btn" style="margin-left:12px" :disabled="busy" @click="applyNow">APPLY TO SYSTEM</button></div>
+  <div class="banner red" v-if="recent(ap) && ap.state==='error' && !dis('ap', ap.time)">Apply refused: {{ ap.error }}<button class="xbtn" title="Dismiss" aria-label="Dismiss" @click="dismiss('ap', ap.time)">&#10005;</button></div>
+  <div class="banner ok" v-if="recent(ap, 60) && ap.state==='applied' && !dis('ap', ap.time)">Applied.<button class="xbtn" title="Dismiss" aria-label="Dismiss" @click="dismiss('ap', ap.time)">&#10005;</button></div>
+  <div class="banner red" v-if="restartNotice">The box restarted unexpectedly: the previous boot ended at <b>{{ restartNotice.at }}</b> without a shutdown (power loss, reset or crash).
+    <button class="btn ghost" style="margin-left:12px" @click="tab='log'">OPEN LOG</button>
+    <button class="btn ghost" style="margin-left:6px" @click="dismissRestart">DISMISS</button></div>
+  <div class="banner red" v-if="sw.state==='updating'">Software update running (<b>{{ sw.step || 'working' }}</b>). Do not switch the box off. The WebUI restarts in a moment; the page reloads when it is done.</div>
+  <div class="banner ok" v-else-if="sw.state==='done' && swFresh && !dis('sw', sw.time)">Updated to <b>{{ sw.installed }}</b>.<button class="xbtn" title="Dismiss" aria-label="Dismiss" @click="dismiss('sw', sw.time)">&#10005;</button></div>
+
+  <!-- MONITOR -->
+  <div class="grid" v-if="tab==='monitor'">
+    <div class="card" :class="{offline}">
+      <div class="lbl">Sync state</div>
+      <div class="ring" :class="syncCls">{{ syncIcon }}</div>
+      <div class="sname" :class="syncTxt">{{ syncName }}</div>
+      <div class="smeta">{{ syncMeta }}</div>
+      <div class="smeta badc" v-if="holdText">{{ holdText }}</div>
+      <div class="div"></div>
+      <div class="cr"><span class="ck">Leap status</span><span class="cv">{{ trkView.leap }}</span></div>
+      <div class="cr"><span class="ck">Update interval</span><span class="cv">{{ trkView.interval }}</span></div>
+      <div class="cr"><span class="ck">Frequency</span><span class="cv">{{ trkView.freq }}</span></div>
+    </div>
+    <div class="card" :class="{offline}">
+      <div class="lbl">Current time</div>
+      <div class="tclock">{{ utcNow }}</div>
+      <div class="tdate">{{ utcDate }} &middot; UTC</div>
+      <div class="div"></div>
+      <div class="cr"><span class="ck">Clock</span><span class="cv" :class="syncTxt">{{ clockText }}</span></div>
+      <div class="cr"><span class="ck">Last update</span><span class="cv">{{ lastUpdate }}</span></div>
+    </div>
+    <div class="card" :class="{offline}">
+      <div class="lbl">Accuracy</div>
+      <div><span class="big" :class="offCls">{{ off.val }}</span><span class="bigunit" :class="offCls">{{ off.unit }}</span></div>
+      <div class="bigsub">{{ offText }}</div>
+      <div class="div"></div>
+      <div class="cr"><span class="ck">RMS offset</span><span class="cv">{{ trkView.rms }}</span></div>
+      <div class="cr"><span class="ck">Skew</span><span class="cv">{{ trkView.skew }}</span></div>
+      <div class="cr"><span class="ck">Root delay</span><span class="cv">{{ trkView.delay }}</span></div>
+      <div class="cr"><span class="ck">Root dispersion</span><span class="cv">{{ trkView.disp }}</span></div>
+    </div>
+    <div class="card full">
+      <div class="lbl">Interface clocks<span v-if="!cfg.active" style="text-transform:none;letter-spacing:0"> &middot; showing the saved config, nothing is applied yet</span></div>
+      <table v-if="cfgIfaces.length"><thead><tr><th>Interface</th><th>Name</th><th>IP address</th><th>Local time</th><th>Time zone</th><th>NTP</th></tr></thead>
+        <tbody><tr v-for="v in cfgIfaces" :key="v.iface">
+          <td>{{ v.iface }}</td><td>{{ v.name }}</td><td :class="ifAddr(v).live ? '' : 'warnc'" :title="ifAddr(v).hint">{{ ifAddr(v).text }}</td>
+          <td class="good">{{ localTime(v.timezone) }}</td><td>{{ tzLabel(v.timezone) }}</td>
+          <td>{{ v.ntp!==false ? 'serving' : 'off' }}</td></tr></tbody></table>
+      <div v-else class="smeta" style="text-align:left">No interfaces chosen yet. Add them in the INTERFACES tab.</div>
+    </div>
+    <div class="card full">
+      <div class="lbl">Timecode<span v-if="!tc.running" style="text-transform:none;letter-spacing:0;color:var(--yellow)"> &middot; the timecode service is not running</span></div>
+      <table v-if="cfgIfaces.length"><thead><tr><th>Interface</th><th>Name</th><th>Timecode now</th><th>Art-Net</th><th>Last sent</th><th>Packets</th><th>MTC over RTP-MIDI</th></tr></thead>
+        <tbody><tr v-for="v in cfgIfaces" :key="v.iface">
+          <td>{{ v.iface }}</td><td>{{ v.name }}</td>
+          <td><span class="tcnow" :class="{idle: tcStat(v).artnet.state !== 'sending'}">{{ liveTc(v) }}</span>
+            <span v-if="tcStat(v).artnet.state !== 'sending'" style="color:var(--muted);font-size:10px"> not sending</span></td>
+          <td :class="tcCls(v).artnet">{{ tcText(v).artnet }}</td>
+          <td class="good">{{ tcStat(v).artnet.last || '' }}</td><td>{{ tcStat(v).artnet.state === 'sending' ? tcStat(v).artnet.sent : '' }}</td>
+          <td :class="tcCls(v).mtc">{{ tcText(v).mtc }}</td></tr></tbody></table>
+      <div v-else class="smeta" style="text-align:left">No interfaces chosen yet.</div>
+      <div class="smeta" style="text-align:left;margin-top:8px">"Timecode now" is the time of day in each interface's own time zone, as it would be sent (once per frame). It is only transmitted where you switched Art-Net TC on (INTERFACES tab, then save and apply).</div>
+    </div>
+    <div class="card full" :class="{offline}">
+      <div class="lbl fold" @click="toggleCard('sources')" title="Click to fold or unfold" role="button" tabindex="0" @keydown.enter="toggleCard('sources')" :aria-expanded="!collapsed.sources">
+        <span>Upstream sources<span v-if="collapsed.sources" style="text-transform:none;letter-spacing:0"> &middot; {{ sources.length }} server{{ sources.length === 1 ? '' : 's' }}{{ selectedSource ? ', synced to ' + (selectedSource.host || selectedSource.name) : '' }}</span></span>
+        <span class="chev">{{ collapsed.sources ? '▸' : '▾' }}</span></div>
+      <template v-if="!collapsed.sources">
+      <table v-if="sources.length"><thead><tr><th></th><th>Server</th><th>Address</th><th>Stratum</th><th>Poll</th><th>Reach</th><th>Last rx</th><th>Offset</th></tr></thead>
+        <tbody><tr v-for="s in sources" :key="s.name"><td :class="s.state==='*'?'good':''">{{ s.state==='*'?'● used':s.state==='+'?'+ ok':s.state }}</td>
+          <td>{{ s.host || s.name }}</td><td style="color:var(--muted)">{{ s.host && s.host !== s.name ? s.name : '' }}</td><td>{{ s.stratum }}</td><td>{{ s.poll }}</td><td>{{ s.reach.toString(8) }}</td><td>{{ s.last_rx_s }} s</td><td>{{ fmtS(s.offset_s) }}</td></tr></tbody></table>
+      <div v-else class="smeta" style="text-align:left">{{ chronyRunning ? 'No sources yet.' : 'chrony is not running.' }}</div>
+      </template>
+    </div>
+    <div class="card full">
+      <div class="lbl">Interfaces</div>
+      <span v-for="i in ifaces" :key="i.name" class="nicpill" :class="i.state==='up'?'up':'down'">
+        <span class="dot"></span>{{ i.name }} · {{ i.addrs.join(', ') || (i.state==='up'?'no IPv4':'down') }}</span>
+    </div>
+  </div>
+
+  <!-- INTERFACES -->
+  <template v-if="tab==='interfaces' && draft">
+  <div class="grid"><div class="card full">
+    <div class="lbl">Interfaces ({{ draft.interfaces.length }} / 20)</div>
+    <table v-if="draft.interfaces.length"><thead><tr><th>Interface</th><th>Name</th><th>IP address (live)</th><th>Time zone</th><th>NTP</th><th>Art-Net TC</th><th>Art-Net to</th><th>MTC-RTP</th><th>FPS</th><th></th></tr></thead>
+    <tbody><tr v-for="(v,i) in draft.interfaces" :key="i">
+      <td><select :value="v.iface" @change="pickIface(v, $event.target.value)" style="min-width:110px"><option v-for="n in pickFor(v)" :key="n" :value="n">{{ n }}</option></select></td>
+      <td><input type="text" v-model="v.name" maxlength="32" style="width:150px" title="Letters, digits, space, - _ . ( ) - up to 32 characters"></td>
+      <td style="min-width:150px"><span :class="ifAddr(v).cls" :title="ifAddr(v).hint">{{ ifAddr(v).text }}</span></td>
+      <td><select v-model="v.timezone" style="min-width:210px"><optgroup v-for="g in tzGroups" :key="g.region" :label="g.region"><option v-for="z in g.zones" :key="z.id" :value="z.id">{{ z.label }}</option></optgroup></select></td>
+      <td><input type="checkbox" v-model="v.ntp"></td>
+      <td><input type="checkbox" v-model="v.timecode.artnet"></td>
+      <td style="min-width:150px;width:150px"><template v-if="v.timecode.artnet">
+        <select v-model="v.timecode.dest_mode" title="Broadcast reaches every receiver on the interface's network; unicast sends to one receiver only" style="width:136px;min-width:0"><option value="broadcast">Broadcast</option><option value="unicast">Unicast to&hellip;</option></select>
+        <input v-if="v.timecode.dest_mode==='unicast'" type="text" v-model="v.timecode.dest_ip" placeholder="10.20.0.50" title="IP address of the receiver, on this interface's network" style="width:136px;min-width:0;margin-top:4px"></template>
+        <span v-else style="color:var(--muted)">&ndash;</span></td>
+      <td><input type="checkbox" v-model="v.timecode.mtc_rtp"></td>
+      <td><select v-model.number="v.timecode.fps"><option>24</option><option>25</option><option>29.97</option><option>30</option></select></td>
+      <td><button class="btn ghost" @click="draft.interfaces.splice(i,1)">✕</button></td></tr></tbody></table>
+    <div style="margin-top:12px"><button class="btn ghost" :disabled="draft.interfaces.length>=20 || !freeIfaces.length" @click="addIface">+ ADD INTERFACE</button>
+      <span v-if="!freeIfaces.length" class="smeta" style="margin-left:10px">every interface that exists is in the list</span></div>
+    <div class="smeta" style="text-align:left;margin-top:10px">Switch ports, VLANs (e.g. <b>lan2.10</b>), their addresses and the firewall are set up in the <b>Enzo WebUI</b>; here you choose which of them this app works on. Addresses are read live, so a new DHCP lease is followed by itself. NTP is answered to the networks of the interfaces with NTP on. Timecode outputs are off by default. Art-Net goes out as a broadcast on the interface's network or as unicast to one receiver on that network. The time zone (pick a city, daylight saving is automatic) sets the local time and timecode; NTP itself always carries UTC. Allow the ports in the Enzo firewall: udp 123 (NTP), tcp 8443 (this WebUI), udp 5004-5005 in (MTC), udp 6454 out (Art-Net).</div>
+  </div></div>
+  <div class="grid" style="margin-top:16px"><div class="card full">
+    <div class="lbl">Clock displays</div>
+    <div class="smeta" style="text-align:left">Every interface has a full-screen wall clock in its own time zone, with no login: open <b>/clock</b> on the box's address on that interface (or <b>/clock/&lt;interface&gt;</b>), press F or double-click for full screen. Changes apply after SAVE and APPLY; for a quick test add them to the address, e.g. <b>?seconds=0&amp;fg=ff9900</b>.</div>
+    <div class="cset" v-for="(v,i) in draft.interfaces" :key="i">
+      <b>{{ v.iface }} {{ v.name }}</b> &middot; <a :href="'/clock/' + v.iface" target="_blank" rel="noopener" style="color:var(--accent)">/clock/{{ v.iface }}</a>
+      <div class="cgrid"><label class="chk" v-for="f in clockFlags" :key="f[0]"><input type="checkbox" v-model="v.clock[f[0]]"> {{ f[1] }}</label></div>
+      <div class="cpick">
+        <label>Month <select v-model="v.clock.month_style"><option value="long">November</option><option value="short">Nov</option><option value="numeric">11</option></select></label>
+        <label>Language <select v-model="v.clock.lang"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+        <label>Font <select v-model="v.clock.font"><option value="ds-digital">Digital</option><option value="chakra-petch">Chakra Petch</option><option value="oxanium">Oxanium</option><option value="share-tech-mono">Share Tech Mono</option><option value="system">System</option></select></label>
+        <label>Text <input type="color" v-model="v.clock.fg"></label>
+        <label>Background <input type="color" v-model="v.clock.bg"></label>
+      </div>
+    </div>
+    <div class="smeta" style="text-align:left" v-if="!draft.interfaces.length">Add an interface first.</div>
+  </div></div>
+  <div class="sst" :class="msgCls" v-if="msg">{{ msg }}<button class="xbtn" title="Dismiss" aria-label="Dismiss" @click="msg=''">&#10005;</button></div>
+  <div class="actions"><button class="btn" :disabled="busy" @click="save">SAVE</button></div>
+  </template>
+
+  <!-- NTP -->
+  <template v-if="tab==='ntp' && draft">
+  <div class="sform">
+    <div class="card"><div class="lbl">Default (preferred)</div>
+      <textarea v-model="up.default" placeholder="pool.ntp.org"></textarea><div class="smeta" style="text-align:left;margin-top:6px">One host per line.</div></div>
+    <div class="card"><div class="lbl">Backup</div>
+      <textarea v-model="up.backup" placeholder="time.cloudflare.com"></textarea></div>
+    <div class="card"><div class="lbl">Custom</div>
+      <textarea v-model="up.custom" placeholder="ntp.example.org"></textarea></div>
+    <div class="card sfull"><label class="chk"><input type="checkbox" v-model="draft.upstream.local_fallback"> Keep serving time (stratum 10) when no upstream is reachable</label>
+    </div>
+    <div class="card sfull"><div class="lbl">Hold time without an upstream</div>
+      <label class="chk"><input type="number" min="0" max="8760" step="1" style="width:90px" placeholder="never" v-model.number="draft.upstream.holdover_hours"> hours</label>
+      <div class="smeta" style="text-align:left;margin-top:6px">After this long without a working upstream the box stops answering NTP and stops Art-Net and MTC, so that nobody trusts a drifting clock. It starts again by itself once the clock is synced. Empty = never stop, 0 = stop at once (within about 10 seconds of losing the upstream, and also for the first seconds after a boot or a restart of chrony). The count starts again when the service restarts.</div></div>
+  </div>
+  <div class="sst" :class="msgCls" v-if="msg">{{ msg }}<button class="xbtn" title="Dismiss" aria-label="Dismiss" @click="msg=''">&#10005;</button></div>
+  <div class="actions"><button class="btn" :disabled="busy" @click="save">SAVE</button></div>
+  </template>
+
+  <!-- LOG -->
+  <div class="grid" v-if="tab==='log'">
+    <div class="card full">
+      <div class="lbl">Log</div>
+      <div class="logbar">
+        <div class="f"><label class="slbl">Source</label><select v-model="logSel.source" @change="loadLog">
+          <option value="all">All AvaNTPServerPorts services</option><option value="web">WebUI</option><option value="apply">Apply (config, chrony.conf)</option>
+          <option value="timecode">Timecode sender</option><option value="software">Software update</option>
+          <option value="chrony">chrony (NTP)</option><option value="network">Network (networkd, run by the Enzo)</option><option value="kernel">Kernel (NIC links, hardware)</option></select></div>
+        <div class="f"><label class="slbl">Level</label><select v-model="logSel.level" @change="loadLog">
+          <option value="all">Everything</option><option value="warning">Warnings and errors</option><option value="error">Errors only</option></select></div>
+        <div class="f"><label class="slbl">Boot</label><select v-model.number="logSel.boot" @change="loadLog">
+          <option :value="0">This boot</option><option :value="-1">Previous boot</option><option :value="-2">2 boots ago</option><option :value="-3">3 boots ago</option></select></div>
+        <div class="f"><label class="slbl">Lines</label><select v-model.number="logSel.lines" @change="loadLog"><option>100</option><option>200</option><option>500</option><option>1000</option></select></div>
+        <label class="chk" style="margin-bottom:6px"><input type="checkbox" v-model="logSel.auto"> update every 3 s</label>
+        <button class="btn ghost" @click="loadLog(); loadBoots()">REFRESH</button>
+        <button class="btn ghost" title="Hide everything logged so far in this window. The journal itself is not touched." @click="clearLog">CLEAR</button>
+        <button class="btn ghost" @click="copyLog">COPY</button>
+      </div>
+      <div class="smeta" v-if="logSince > 0" style="text-align:left;margin:0 0 8px">Cleared at {{ dt(logSince) }}: older entries are hidden here (the journal keeps them). <a href="#" @click.prevent="showAllLog" style="color:var(--accent)">SHOW ALL</a></div>
+      <div class="sst err" v-if="logErr" style="margin:0 0 10px">{{ logErr }}</div>
+      <div class="logbox" ref="logbox"><template v-if="logLines.length"><div v-for="(l, i) in logLines" :key="i" class="ln" :class="logCls(l)">{{ l }}</div></template>
+        <div v-else class="ln dim">{{ logLoaded ? 'No log lines for this selection.' : 'Loading…' }}</div></div>
+      <div class="smeta" style="text-align:left;margin-top:8px">{{ logLines.length }} lines. Errors are red, warnings yellow. A crash of a service shows up as "Traceback" or "unhandled exception" under <b>All AvaNTPServerPorts services</b>; a power loss or reset shows up below as a boot that "ended abruptly".</div>
+    </div>
+    <div class="card full">
+      <div class="lbl">Boot history</div>
+      <table v-if="boots.length"><thead><tr><th>Boot</th><th>Started</th><th>Last log entry</th><th>How it ended</th></tr></thead>
+        <tbody><tr v-for="b in boots" :key="b.index"><td>{{ b.index === 0 ? 'this boot' : b.index }}</td><td>{{ dt(b.first) }}</td><td>{{ dt(b.last) }}</td>
+          <td><span class="pillbtn" :class="b.ended === 'clean' ? 'good' : b.ended === 'running' ? 'good' : 'bad'">{{ b.ended === 'clean' ? 'clean shutdown' : b.ended === 'running' ? 'running' : 'ended abruptly' }}</span>
+            <span v-if="b.ended === 'abrupt'" style="color:var(--muted);font-size:10px"> no shutdown was logged: power loss, reset or crash</span></td></tr></tbody></table>
+      <div v-else class="smeta" style="text-align:left">{{ bootsErr || 'No boot history available.' }}</div>
+    </div>
+  </div>
+
+  <!-- SYSTEM -->
+  <div class="sform" v-if="tab==='system'">
+    <div class="card"><div class="lbl">Software</div>
+      <div class="cr"><span class="ck">Installed</span><span class="cv">{{ version || 'unknown' }}</span></div>
+      <div class="cr"><span class="ck">Latest on GitHub</span><span class="cv" :class="swCls">{{ sw.check ? sw.check.latest : 'not checked yet' }}</span></div>
+      <div class="cr" v-if="sw.check && sw.check.date"><span class="ck">Published</span><span class="cv">{{ sw.check.date.slice(0, 10) }}</span></div>
+      <div class="smeta" style="text-align:left;margin:10px 0" :style="sw.state==='error' && !dis('sw', sw.time) ? {color:'var(--red)'} : {}">{{ swText }}<button v-if="sw.state==='error' && !dis('sw', sw.time)" class="xbtn" title="Dismiss" aria-label="Dismiss" @click="dismiss('sw', sw.time)">&#10005;</button></div>
+      <div v-if="swBusy" style="margin:0 0 10px">
+        <div class="cr"><span class="ck">Step</span><span class="cv warnc">{{ sw.step || 'Working' }}&hellip;</span></div>
+        <div class="logbox" style="height:auto;max-height:130px;margin-top:6px;font-size:10px"><div v-for="(l, i) in (sw.log || [])" :key="i" class="ln dim">{{ l }}</div><div v-if="!(sw.log || []).length" class="ln dim">&hellip;</div></div>
+      </div>
+      <button class="btn ghost" :disabled="swBusy || busy || applyBusy" @click="swAsk('check')">CHECK FOR UPDATES</button>
+      <button class="btn" style="margin-left:8px" :disabled="swBusy || busy || applyBusy" @click="swAsk('update')">UPDATE NOW</button>
+      <div class="smeta" style="text-align:left;margin-top:10px">UPDATE NOW installs the newest version from GitHub (the Enzo needs internet access for it). The WebUI restarts: log in again afterwards. Your settings are not touched. By hand on the Enzo: <b>sudo /opt/avantp/deploy/update.sh</b>.</div>
+    </div>
+    <div class="card"><div class="lbl">Change password ({{ user }})</div>
+      <form @submit.prevent="changePw">
+        <div class="sf"><label class="slbl">Current</label><input type="password" v-model="pw.old" autocomplete="current-password"></div>
+        <div class="sf"><label class="slbl">New (min 10 characters)</label><input type="password" v-model="pw.new" autocomplete="new-password"></div>
+        <div class="sf"><button class="btn" :disabled="busy">CHANGE</button></div>
+      </form>
+      <div class="sst" :class="msgCls" v-if="msg" style="margin:10px 0 0">{{ msg }}</div>
+    </div>
+  </div>
+  </template>
+</div>
+<script src="/vue.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

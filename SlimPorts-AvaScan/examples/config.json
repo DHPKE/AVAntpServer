@@ -1,0 +1,16 @@
+{
+  "upstream": {
+    "default": ["pool.ntp.org"],
+    "backup": ["time.cloudflare.com"],
+    "custom": [],
+    "local_fallback": false,
+    "holdover_hours": null
+  },
+  "interfaces": [
+    {"iface": "lan1", "name": "Control", "ntp": true, "timezone": "Europe/Berlin"},
+    {"iface": "lan2.10", "name": "Show", "ntp": true, "timezone": "Europe/Berlin",
+     "timecode": {"artnet": true, "artnet_dest": "broadcast", "mtc_rtp": true, "fps": 25},
+     "clock": {"seconds": true, "font": "ds-digital", "fg": "#00ee88", "bg": "#000000"}},
+    {"iface": "lan2.20", "name": "Guest site", "ntp": true, "timezone": "America/New_York"}
+  ]
+}
